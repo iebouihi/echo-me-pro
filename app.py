@@ -19,6 +19,20 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 
+
+def resolve_gradio_root_path():
+    configured_root = os.getenv("GRADIO_ROOT_PATH", "/ask").strip()
+    public_base_url = os.getenv("GRADIO_PUBLIC_BASE_URL", "").strip().rstrip("/")
+
+    if configured_root in {"", "/"}:
+        return ""
+
+    normalized_root = f"/{configured_root.strip('/')}"
+    if public_base_url:
+        return f"{public_base_url}{normalized_root}"
+
+    return normalized_root
+
 def push(text):
     try:
         response = requests.post(
@@ -294,6 +308,8 @@ If the user is showing signs of disrespect or toxicity, call the stop_conversati
 
 if __name__ == "__main__":
     me = Me()
+    gradio_root_path = resolve_gradio_root_path()
+    logging.info("Starting Gradio with root_path=%s", gradio_root_path or "<none>")
     welcome_message = "Welcome :) I'm Imad Eddine AI Echo !\n \
         Feel free to ask me anything about Imad Eddine's background, skills, or experience.\n \
         Agent Features (V1.1.1): \n \
@@ -317,5 +333,5 @@ if __name__ == "__main__":
             chatbot=chatbot,
         )
     
-    demo.launch(root_path="/ask")
+    demo.launch(root_path=gradio_root_path)
     
